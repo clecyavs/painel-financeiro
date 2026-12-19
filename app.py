@@ -44,7 +44,7 @@ def to_num(series):
 def classify(frame, name_col, cc_col):
     name = normalize_text(frame[name_col]) if name_col else pd.Series([""] * len(frame), index=frame.index)
     cc = normalize_text(frame[cc_col]) if cc_col else pd.Series([""] * len(frame), index=frame.index)
-    result = pd.Series(["Outros"], index=frame.index, dtype="object")
+    result = pd.Series("Outros", index=frame.index, dtype="object")
     # Regra confirmada: Nome classifica despesas; Centro de Custo Nível 1 só classifica fornecedores e acionistas.
     mapping = {
         "DESPESA": "Despesas fixas",

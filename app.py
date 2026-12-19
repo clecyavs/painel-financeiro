@@ -3,6 +3,16 @@ import pandas as pd
 from io import BytesIO
 
 st.set_page_config(page_title="Painel Financeiro", page_icon="📊", layout="wide")
+st.markdown("""
+<style>
+div[data-testid="stMetricValue"] {
+    font-size: 1.15rem !important;
+}
+div[data-testid="stMetricLabel"] {
+    font-size: 0.75rem !important;
+}
+</style>
+""", unsafe_allow_html=True)
 
 st.title("📊 Painel Financeiro")
 st.caption("Importe uma planilha Excel para analisar despesas, pagamentos, fornecedores e sócios.")
@@ -128,8 +138,28 @@ status_df["_situacao"] = "Pendente"
 status_df.loc[(status_df["_pago"] > 0) & (status_df["_pago"] < status_df["_valor"]), "_situacao"] = "Parcial"
 status_df.loc[(status_df["_valor"] > 0) & (status_df["_pago"] >= status_df["_valor"]), "_situacao"] = "Pago"
 status_df.loc[(status_df["_valor"] <= 0) & (status_df["_pago"] > 0), "_situacao"] = "Pago"
+tabela_status = (
+    status_df.groupby("_situacao", dropna=False)
+    .agg(
+        Registros=("_situacao", "size"),
+        **{
+            "Valor lançado": ("_valor", "sum"),
+            "Valor pago": ("_pago", "sum"),
+            "Saldo": ("_saldo", "sum")
+        }
+    )
+    .reset_index()
+)
+
 st.dataframe(
-    status_df.groupby("_situacao", dropna=False).agg(Registros=("_situacao", "size"), **{"Valor lançado": ("_valor", "sum"), "Valor pago": ("_pago", "sum"), "Saldo": ("_saldo", "sum")}).reset_index(),
+    tabela_status.style.format({
+        "Valor lançado": money,
+        "Valor pago": money,
+        "Saldo": money
+    }),
+    use_container_width=True,
+    hide_index=True
+).agg(Registros=("_situacao", "size"), **{"Valor lançado": ("_valor", "sum"), "Valor pago": ("_pago", "sum"), "Saldo": ("_saldo", "sum")}).reset_index(),
     use_container_width=True, hide_index=True
 )
 
@@ -150,6 +180,19 @@ if payment_date_col:
             selected["_diferenca"] = selected["_pago"] - selected["_valor"]
             st.metric("Soma de Valor Pago - Valor no período", money(selected["_diferenca"].sum()))
             st.caption(f"{len(selected)} registros com Data de Pagamento no período.")
+            st.subheader("Evolução dos valores por dia")
+
+grafico_pagamento = (
+    selected.groupby(selected[payment_date_col].dt.date)
+    .agg(
+        Valor=("_valor", "sum"),
+        **{"Valor Pago": ("_pago", "sum")}
+    )
+    .sort_index()
+)
+
+if not grafico_pagamento.empty:
+    st.bar_chart(grafico_pagamento)
             show_cols = [c for c in [name_col, value_col, paid_col, payment_date_col, history_col] if c]
             st.dataframe(selected[show_cols].assign(**{"Diferença (Pago - Valor)": selected["_diferenca"]}), use_container_width=True, hide_index=True)
     else:
@@ -172,6 +215,19 @@ if entry_date_col:
             selected_e = ent[ent[entry_date_col].dt.date.between(start_e, end_e)]
             st.metric("Total de Valor dos lançamentos no período", money(selected_e["_valor"].sum()))
             st.caption(f"{len(selected_e)} registros com Data Entrada no período.")
+            st.subheader("Evolução dos lançamentos por dia")
+
+grafico_entrada = (
+    selected_e.groupby(selected_e[entry_date_col].dt.date)
+    .agg(
+        Valor=("_valor", "sum"),
+        **{"Valor Pago": ("_pago", "sum")}
+    )
+    .sort_index()
+)
+
+if not grafico_entrada.empty:
+    st.bar_chart(grafico_entrada)
             show_cols = [c for c in [name_col, value_col, paid_col, entry_date_col, history_col, cc_col] if c]
             st.dataframe(selected_e[show_cols], use_container_width=True, hide_index=True)
     else:

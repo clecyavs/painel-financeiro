@@ -151,7 +151,7 @@ tabela_status = (
     .reset_index()
 )
 
-st.dataframe(
+st.dataframe{
     tabela_status = (
     status_df.groupby("_situacao", dropna=False)
     .agg(

@@ -1,0 +1,32 @@
+PAINEL FINANCEIRO - PRIMEIRA VERSÃO DE TESTE
+
+Arquivos:
+- app.py: aplicação
+- requirements.txt: dependências
+
+Executar no Windows:
+1. Instale Python.
+2. Abra o Prompt de Comando nesta pasta.
+3. Execute: pip install -r requirements.txt
+4. Execute: streamlit run app.py
+
+Publicação:
+- Envie estes arquivos para um repositório GitHub.
+- No Streamlit Community Cloud, conecte o repositório e selecione app.py.
+
+Regras implementadas:
+- Nome = DESPESA: despesas fixas.
+- Nome = DESPESA EXTRA: despesas extras.
+- Nome = DESPESA MESES ANTERIORES: despesas de meses anteriores.
+- Nome = DÍVIDAS ANTIGAS: dívidas antigas (opcional).
+- C. Custos Nível 1 = FORNECEDORES: fornecedores.
+- C. Custos Nível 1 = ACIONISTAS: sócios.
+- Pesquisa livre pela coluna Nome.
+- Filtros independentes por Data Pagamento e Data Entrada.
+- Diferença no período de pagamento: Valor Pago - Valor.
+
+Observações:
+- Cada sessão analisa um arquivo por vez.
+- Um novo upload substitui a planilha analisada na sessão.
+- Esta é uma versão inicial para testes; valide os resultados antes de utilizar em rotinas financeiras.
+- O aplicativo não implementa login nem armazenamento permanente de dados.

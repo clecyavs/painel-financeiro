@@ -152,6 +152,20 @@ tabela_status = (
 )
 
 st.dataframe(
+    tabela_status = (
+    status_df.groupby("_situacao", dropna=False)
+    .agg(
+        Registros=("_situacao", "size"),
+        **{
+            "Valor lançado": ("_valor", "sum"),
+            "Valor pago": ("_pago", "sum"),
+            "Saldo": ("_saldo", "sum")
+        }
+    )
+    .reset_index()
+)
+
+st.dataframe(
     tabela_status.style.format({
         "Valor lançado": money,
         "Valor pago": money,
@@ -159,8 +173,6 @@ st.dataframe(
     }),
     use_container_width=True,
     hide_index=True
-).agg(Registros=("_situacao", "size"), **{"Valor lançado": ("_valor", "sum"), "Valor pago": ("_pago", "sum"), "Saldo": ("_saldo", "sum")}).reset_index(),
-    use_container_width=True, hide_index=True
 )
 
 st.header("3. Análise por Data de Pagamento")

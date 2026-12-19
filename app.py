@@ -138,22 +138,26 @@ status_df["_situacao"] = "Pendente"
 status_df.loc[(status_df["_pago"] > 0) & (status_df["_pago"] < status_df["_valor"]), "_situacao"] = "Parcial"
 status_df.loc[(status_df["_valor"] > 0) & (status_df["_pago"] >= status_df["_valor"]), "_situacao"] = "Pago"
 
+
 status_df.loc[
     (status_df["_valor"] <= 0) & (status_df["_pago"] > 0),
     "_situacao"
 ] = "Pago"
 
-tabela_status = (
-    status_df.groupby("_situacao", dropna=False)
-    .agg(
-        Registros=("_situacao", "size"),
-        **{
-            "Valor lançado": ("_valor", "sum"),
-            "Valor pago": ("_pago", "sum"),
-            "Saldo": ("_saldo", "sum")
-        }
-    )
-    .reset_index()
+tabela_status = status_df.groupby("_situacao", dropna=False).agg(
+    Registros=("_situacao", "size"),
+    Valor_lancado=("_valor", "sum"),
+    Valor_pago=("_pago", "sum"),
+    Saldo=("_saldo", "sum")
+).reset_index()
+
+for coluna in ["Valor_lancado", "Valor_pago", "Saldo"]:
+    tabela_status[coluna] = tabela_status[coluna].apply(money)
+
+st.dataframe(
+    tabela_status,
+    use_container_width=True,
+    hide_index=True
 )
 
 st.dataframe(

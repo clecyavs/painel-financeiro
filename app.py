@@ -123,7 +123,7 @@ def metrics_block(title, subset):
 st.header("1. Visão geral")
 st.caption("Os indicadores de cada grupo são calculados separadamente, conforme as regras de classificação definidas.")
 groups = [
-    ("Despesas fixas (Nome = DESPESA)", "Despesas fixas"),
+    ("Despesas fixas", "Despesas fixas"),
     ("Despesas extras", "Despesas extras"),
     ("Despesas de meses anteriores", "Despesas de meses anteriores"),
     ("Dívidas antigas", "Dívidas antigas"),
